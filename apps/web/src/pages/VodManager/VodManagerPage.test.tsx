@@ -2987,16 +2987,25 @@ describe('VodManagerPage', () => {
     expect(rail.className).toContain('lg:col-start-2');
     expect(rail.className).toContain('lg:row-start-1');
     expect(rail.className).toContain('lg:flex-col');
-    expect(rail.className).toContain('lg:self-stretch');
+    // Coach feedback 2026-12: the rail sticks beside the player capped at
+    // the viewport, so a long notes list scrolls in place instead of
+    // stretching the rail (and the page) to its full height.
+    expect(rail.className).toContain('lg:sticky');
+    expect(rail.className).toContain('lg:self-start');
+    expect(rail.className).toContain('lg:max-h-[calc(100svh-2rem)]');
+    expect(rail.className).not.toContain('lg:self-stretch');
     expect(timestampRail.className).toContain('lg:flex-1');
     expect(timestampRail.className).toContain('lg:min-h-0');
-    expect(timestampRail.className).toContain('lg:overflow-y-auto');
+    expect(timestampRail.className).toContain('overflow-y-auto');
 
     // (2) Switching to fill removes the grid/rail classes.
     await user.click(screen.getByRole('button', { name: 'Switch to full-size player' }));
     expect(rail.className).not.toContain('lg:col-start-2');
     expect(quickTagRail.className).not.toContain('lg:shrink-0');
     expect(timestampRail.className).not.toContain('lg:flex-1');
+    // The stacked fill layout still scrolls the notes list in place.
+    expect(timestampRail.className).toContain('max-h-[70svh]');
+    expect(timestampRail.className).toContain('overflow-y-auto');
 
     // (3) The single VodPlayer instance mounted throughout — the layout
     // swap is a pure className change, never a remount.
@@ -3037,6 +3046,58 @@ describe('VodManagerPage', () => {
     const stickyWrapper = composerLabel.closest('div')?.parentElement;
     expect(stickyWrapper?.className).toContain('sticky');
     expect(stickyWrapper?.className).toContain('top-0');
+  });
+
+  // Coach feedback 2026-12: "it should take you back to the player at the
+  // top of the page when you click one".
+  it('clicking a note far down the list seeks AND scrolls the off-screen player back into view', async () => {
+    const user = userEvent.setup();
+    listMatches.mockResolvedValue([
+      makeMatch({
+        id: 'm1',
+        opponent: 'rival-one',
+        vodUrl: 'https://youtube.com/watch?v=abc123',
+        vodTimestamps: [
+          { id: 'n1', seconds: 30, note: 'note A' },
+          { id: 'n2', seconds: 90, note: 'note B' },
+        ],
+      }),
+    ]);
+
+    const seekTo = vi.fn();
+    let capturedConfig: YouTubePlayerConfig | undefined;
+    const Player = vi.fn(function (
+      this: unknown,
+      _el: HTMLElement,
+      config: YouTubePlayerConfig,
+    ): YouTubePlayerInstance {
+      capturedConfig = config;
+      return {
+        seekTo,
+        playVideo: vi.fn(),
+        pauseVideo: vi.fn(),
+        destroy: vi.fn(),
+        getCurrentTime: vi.fn(() => 0),
+      };
+    });
+    window.YT = { Player: Player as unknown as YTGlobal['Player'], PlayerState: { ENDED: 0 } };
+
+    renderVodManager('/vod?match=m1');
+    await waitFor(() => expect(Player).toHaveBeenCalledTimes(1));
+    act(() => {
+      capturedConfig?.events?.onReady?.();
+    });
+
+    // The coach has scrolled down: the player now sits above the viewport.
+    const playerBox = screen.getByTestId('vod-player-box').parentElement!;
+    playerBox.getBoundingClientRect = () => ({ top: -900, bottom: -400 }) as DOMRect;
+    const scrollIntoView = vi.fn();
+    playerBox.scrollIntoView = scrollIntoView;
+
+    await user.click(screen.getByText('note B'));
+
+    await waitFor(() => expect(seekTo).toHaveBeenCalledWith(90, true));
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
   });
 
   it('Prev/Next timestamp buttons seek to and select the previous/next time-sorted note, clamped at the boundaries', async () => {

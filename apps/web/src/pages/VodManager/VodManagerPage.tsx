@@ -45,6 +45,7 @@ import { filterContributorIndices } from '@/lib/contributors';
 import { movePlaylistItem, resolvePlaylistMatches } from '@/lib/playlists';
 import { ApiError, type VodTimestampInput } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { revealElement } from '@/lib/revealElement';
 import { useEnrichmentAttribution } from '@/hooks/useEnrichmentAttribution';
 import {
   LiquipediaAttributionBadge,
@@ -425,6 +426,9 @@ export function VodManagerPage() {
   // it is how TimestampList's row clicks reach the LIVE player (not a URL
   // reload — PITFALLS.md Pitfall 1).
   const playerSeekRef = useRef<((seconds: number) => void) | null>(null);
+  // The player's wrapper box — a notes-list click scrolls it back into view
+  // when the coach has scrolled down a long list (coach feedback 2026-12).
+  const playerBoxRef = useRef<HTMLDivElement | null>(null);
 
   // Populated by VodPlayer once its live player instance exists; invoking it
   // is how the quick-tag capture flow freezes playback at the just-captured
@@ -869,6 +873,12 @@ export function VodManagerPage() {
 
   function handleSeek(seconds: number) {
     playerSeekRef.current?.(seconds);
+  }
+
+  /** A notes-list click: seek, then bring the player back on screen if the list scrolled it away. */
+  function handleSeekFromList(seconds: number) {
+    handleSeek(seconds);
+    revealElement(playerBoxRef.current);
   }
 
   // D-01: opens the composer with `selectedMatch` preloaded as a source
@@ -1388,8 +1398,9 @@ export function VodManagerPage() {
                       where the grid column (`2fr`) governs width instead —
                       letting compact run noticeably larger on desktop. */}
                   <div
+                    ref={playerBoxRef}
                     className={cn(
-                      'relative',
+                      'relative scroll-mt-4',
                       playerSize === 'compact' &&
                         'mx-auto w-full md:max-w-[720px] lg:mx-0 lg:max-w-none',
                     )}
@@ -1538,8 +1549,13 @@ export function VodManagerPage() {
               <div
                 data-testid="vod-rail"
                 className={cn(
+                  // Coach feedback 2026-12: the rail used to stretch to its
+                  // own content, so a long notes list grew the PAGE and the
+                  // coach scrolled the whole page to reach a note. It now
+                  // sticks beside the player, capped at the viewport, so the
+                  // notes list below scrolls on its own with the wheel.
                   playerSize === 'compact' &&
-                    'lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4 lg:self-stretch',
+                    'lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:flex lg:max-h-[calc(100svh-2rem)] lg:flex-col lg:gap-4 lg:self-start',
                 )}
               >
                 {/* Quick tags panel (Task 2) — directly below the player
@@ -1566,14 +1582,17 @@ export function VodManagerPage() {
                 <div
                   data-testid="vod-timestamp-rail"
                   className={cn(
-                    playerSize === 'compact' && 'lg:min-h-0 lg:flex-1 lg:overflow-y-auto',
+                    // Stacked layouts (mobile, fill mode) cap the list too,
+                    // so it scrolls in place instead of growing the page.
+                    'max-h-[70svh] overflow-y-auto',
+                    playerSize === 'compact' && 'lg:max-h-none lg:min-h-0 lg:flex-1',
                   )}
                 >
                   <TimestampList
                     timestamps={selectedMatch.vodTimestamps ?? []}
                     selectedNoteId={selectedNoteId}
                     onSelect={setSelectedNoteId}
-                    onSeek={handleSeek}
+                    onSeek={handleSeekFromList}
                     getCurrentTimeRef={getCurrentTimeRef}
                     onCreateNote={handleCreateNote}
                     onCommitEdit={handleCommitNoteEdit}
