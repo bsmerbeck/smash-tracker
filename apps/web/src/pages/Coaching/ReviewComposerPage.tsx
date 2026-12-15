@@ -13,8 +13,9 @@ import type {
   ReviewSection,
   ReviewSectionKind,
 } from '@smash-tracker/shared';
-import { serializeCitationToken } from '@smash-tracker/shared';
+import { SAFE_MARKDOWN_DOC_MAX_LENGTH, serializeCitationToken } from '@smash-tracker/shared';
 import { useMatches } from '@/hooks/useMatches';
+import { revealElement } from '@/lib/revealElement';
 import {
   useAddReviewSection,
   useCoachingReviewDraft,
@@ -134,6 +135,8 @@ export function ReviewComposerPage() {
   const [pendingCitation, setPendingCitation] = useState<CitationToken | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const playerSeekRef = useRef<((seconds: number) => void) | null>(null);
+  // Desktop player wrapper — an evidence-list seek scrolls it back on screen.
+  const playerBoxRef = useRef<HTMLDivElement | null>(null);
   const playerPauseRef = useRef<(() => void) | null>(null);
   const getCurrentTimeRef = useRef<(() => number) | null>(null);
   // D-12: renders the mobile Watch/Evidence/Review composer at narrow
@@ -338,6 +341,13 @@ export function ReviewComposerPage() {
     setPendingCitation(null);
   }
 
+  // Coach feedback 2026-12: click an evidence timestamp to watch that moment
+  // while writing.
+  function handleEvidenceSeek(seconds: number) {
+    playerSeekRef.current?.(seconds);
+    revealElement(playerBoxRef.current);
+  }
+
   // Preview-as-client (REV-05): clicking a citation there either seeks the
   // already-mounted player (same source) or switches the composer's active
   // source (cross-source) — the full "switch AND seek to the exact second"
@@ -464,13 +474,15 @@ export function ReviewComposerPage() {
                 </div>
 
                 {currentSource?.vodUrl ? (
-                  <VodPlayer
-                    vodUrl={currentSource.vodUrl}
-                    startSeconds={currentSource.vodStartSeconds}
-                    seekRef={playerSeekRef}
-                    pauseRef={playerPauseRef}
-                    getCurrentTimeRef={getCurrentTimeRef}
-                  />
+                  <div ref={playerBoxRef} className="scroll-mt-4">
+                    <VodPlayer
+                      vodUrl={currentSource.vodUrl}
+                      startSeconds={currentSource.vodStartSeconds}
+                      seekRef={playerSeekRef}
+                      pauseRef={playerPauseRef}
+                      getCurrentTimeRef={getCurrentTimeRef}
+                    />
+                  </div>
                 ) : (
                   <div className="flex aspect-video items-center justify-center rounded-lg border bg-muted text-sm text-muted-foreground">
                     {t('coaching.reviews.composer.sourceBar.noPlayer')}
@@ -485,6 +497,7 @@ export function ReviewComposerPage() {
               sections={sections}
               getCurrentTimeRef={getCurrentTimeRef}
               onCite={handleCite}
+              onSeek={handleEvidenceSeek}
             />
           </div>
 
@@ -645,6 +658,15 @@ function AutosaveStatusIndicator({ status }: { status: string }) {
     return (
       <span className="text-xs text-destructive">
         {t('coaching.reviews.composer.autosave.error')}
+      </span>
+    );
+  }
+  if (status === 'tooLong') {
+    return (
+      <span className="text-xs text-destructive">
+        {t('coaching.reviews.composer.autosave.tooLong', {
+          max: SAFE_MARKDOWN_DOC_MAX_LENGTH.toLocaleString(),
+        })}
       </span>
     );
   }

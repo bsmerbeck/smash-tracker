@@ -331,7 +331,7 @@
       "title": "Añadir partida",
       "description": "Registra el resultado de una partida que acabas de jugar.",
       "singleGame": "Partida suelta",
-      "setMode": "Set (Bo3/Bo5)",
+      "setMode": "Set / varias partidas",
       "saveSet": "Guardar set",
       "added": "¡Partida añadida!",
       "addFailed": "No se pudo añadir la partida. Inténtalo de nuevo.",
@@ -413,7 +413,10 @@
       "gameOpponentFighterAria": "Luchador del rival en la partida {{number}}",
       "stage": "Escenario",
       "vodUrl": "URL del VOD",
-      "vodStartTime": "Hora de inicio en el VOD"
+      "vodStartTime": "Hora de inicio en el VOD",
+      "open": "Abierto",
+      "openAria": "Set abierto: cualquier número de partidas",
+      "openHint": "(abierto: aparece una nueva partida a medida que avanzas)"
     },
     "edit": {
       "title": "Editar partida",
@@ -2130,7 +2133,8 @@
           "citeCurrentMoment": "⏱ Citar momento actual",
           "citedIndicator": "citado",
           "expandNote": "Mostrar nota completa",
-          "collapseNote": "Ocultar nota"
+          "collapseNote": "Ocultar nota",
+          "seekTo": "Ir a {{time}}"
         },
         "tabs": {
           "clientReview": "Reseña del cliente",
@@ -2149,7 +2153,8 @@
         "autosave": {
           "saving": "Guardando…",
           "saved": "Guardado",
-          "error": "No se pudo guardar — revisa tu conexión."
+          "error": "No se pudo guardar — revisa tu conexión.",
+          "tooLong": "Demasiado largo para guardar: mantén cada sección por debajo de {{max}} caracteres."
         },
         "sections": {
           "kinds": {

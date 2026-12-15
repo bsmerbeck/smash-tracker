@@ -7,6 +7,7 @@ import {
   getSetScore,
   isSetDecided,
   maxGamesFor,
+  MAX_OPEN_SET_GAMES,
   resolveSetFighterSelections,
   shouldShowGame,
   winsNeededFor,
@@ -325,5 +326,26 @@ describe('buildDefaultGameValues', () => {
     expect(values.vodStartSeconds).toBeUndefined();
     expect(values.fighterId).toBeUndefined();
     expect(values.opponentFighterId).toBeUndefined();
+  });
+});
+
+// Coach feedback 2026-12: "an option besides single game and bo3/5 so I can
+// just add in as many games as I need, or as many segments".
+describe('open format (any number of games)', () => {
+  it('is never decided, however lopsided the score', () => {
+    expect(isSetDecided('open', { wins: 9, losses: 0 })).toBe(false);
+  });
+
+  it('shows the next game once every prior game has a result, past any Bo5 limit', () => {
+    const played = Array.from({ length: 7 }, (_, i) => game(i % 2 ? 'loss' : 'win'));
+    expect(shouldShowGame('open', 8, played)).toBe(true);
+    expect(shouldShowGame('open', 9, played)).toBe(false);
+  });
+
+  it('caps at MAX_OPEN_SET_GAMES', () => {
+    const played = Array.from({ length: MAX_OPEN_SET_GAMES }, () => game('win'));
+    expect(maxGamesFor('open')).toBe(MAX_OPEN_SET_GAMES);
+    expect(shouldShowGame('open', MAX_OPEN_SET_GAMES, played)).toBe(true);
+    expect(shouldShowGame('open', MAX_OPEN_SET_GAMES + 1, played)).toBe(false);
   });
 });

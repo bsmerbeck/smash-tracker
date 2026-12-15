@@ -331,7 +331,7 @@
       "title": "対戦を追加",
       "description": "プレイした対戦の結果を記録します。",
       "singleGame": "1戦のみ",
-      "setMode": "セット（Bo3/Bo5）",
+      "setMode": "セット / 複数試合",
       "saveSet": "セットを保存",
       "added": "対戦を追加しました！",
       "addFailed": "対戦を追加できませんでした。もう一度お試しください。",
@@ -413,7 +413,10 @@
       "gameOpponentFighterAria": "{{number}}戦目の相手のファイター",
       "stage": "ステージ",
       "vodUrl": "VODのURL",
-      "vodStartTime": "VOD内の開始時間"
+      "vodStartTime": "VOD内の開始時間",
+      "open": "オープン",
+      "openAria": "オープンセット — 試合数は自由",
+      "openHint": "（オープン — 入力するたびに次の試合が追加されます）"
     },
     "edit": {
       "title": "対戦を編集",
@@ -2130,7 +2133,8 @@
           "citeCurrentMoment": "⏱ 現在の瞬間を引用",
           "citedIndicator": "引用済み",
           "expandNote": "メモ全文を表示",
-          "collapseNote": "メモを折りたたむ"
+          "collapseNote": "メモを折りたたむ",
+          "seekTo": "{{time}}に移動"
         },
         "tabs": {
           "clientReview": "クライアント向けレビュー",
@@ -2149,7 +2153,8 @@
         "autosave": {
           "saving": "保存中…",
           "saved": "保存しました",
-          "error": "保存できませんでした — 接続を確認してください。"
+          "error": "保存できませんでした — 接続を確認してください。",
+          "tooLong": "長すぎて保存できません。各セクションは{{max}}文字以内にしてください。"
         },
         "sections": {
           "kinds": {

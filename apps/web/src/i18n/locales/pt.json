@@ -331,7 +331,7 @@
       "title": "Adicionar partida",
       "description": "Registre o resultado de uma partida que você acabou de jogar.",
       "singleGame": "Partida única",
-      "setMode": "Set (MD3/MD5)",
+      "setMode": "Set / várias partidas",
       "saveSet": "Salvar set",
       "added": "Partida adicionada!",
       "addFailed": "Falha ao adicionar a partida. Tente novamente.",
@@ -413,7 +413,10 @@
       "gameOpponentFighterAria": "Lutador do oponente no game {{number}}",
       "stage": "Stage",
       "vodUrl": "URL do VOD",
-      "vodStartTime": "Horário de início no VOD"
+      "vodStartTime": "Horário de início no VOD",
+      "open": "Aberto",
+      "openAria": "Set aberto — qualquer número de partidas",
+      "openHint": "(aberto — uma nova partida aparece conforme você avança)"
     },
     "edit": {
       "title": "Editar partida",
@@ -2130,7 +2133,8 @@
           "citeCurrentMoment": "⏱ Citar momento atual",
           "citedIndicator": "citado",
           "expandNote": "Mostrar nota completa",
-          "collapseNote": "Recolher nota"
+          "collapseNote": "Recolher nota",
+          "seekTo": "Ir para {{time}}"
         },
         "tabs": {
           "clientReview": "Análise do cliente",
@@ -2149,7 +2153,8 @@
         "autosave": {
           "saving": "Salvando…",
           "saved": "Salvo",
-          "error": "Não foi possível salvar — verifique sua conexão."
+          "error": "Não foi possível salvar — verifique sua conexão.",
+          "tooLong": "Longo demais para salvar — mantenha cada seção abaixo de {{max}} caracteres."
         },
         "sections": {
           "kinds": {

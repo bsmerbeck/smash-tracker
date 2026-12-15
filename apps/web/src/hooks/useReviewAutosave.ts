@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { ReviewDraft, ReviewSection } from '@smash-tracker/shared';
-import { reviewDraftSchema } from '@smash-tracker/shared';
+import type { CreateDraftPatchInput, ReviewDraft, ReviewSection } from '@smash-tracker/shared';
+import { createDraftPatchInputSchema, reviewDraftSchema } from '@smash-tracker/shared';
 import { api, ApiError } from '@/lib/api';
 import { reviewDraftQueryKey } from './useCoachingReviews';
 
@@ -28,7 +28,23 @@ export interface ReviewAutosaveInput {
   coachPrivateNotes: string | null;
 }
 
-export type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'conflict' | 'error';
+export type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'conflict' | 'error' | 'tooLong';
+
+/**
+ * `api.coaching.reviews.patchDraft` validates its body with a SYNCHRONOUS
+ * Zod `.parse`, and a throw inside the autosave effect reaches the route
+ * error boundary ("Something failed to load"). Coach feedback 2026-12: once
+ * a section passed the length cap, every new citation crashed the composer.
+ * Deferring the call into a promise turns any synchronous throw into an
+ * ordinary rejection, so it lands on the `error` status.
+ */
+function sendPatch(
+  clientId: string,
+  reviewId: string,
+  body: CreateDraftPatchInput,
+): Promise<ReviewDraft> {
+  return Promise.resolve().then(() => api.coaching.reviews.patchDraft(clientId, reviewId, body));
+}
 
 export interface UseReviewAutosaveResult {
   status: AutosaveStatus;
@@ -118,15 +134,23 @@ export function useReviewAutosave(
     }
     lastSyncedSnapshotRef.current = snapshot;
 
+    const body: CreateDraftPatchInput = {
+      expectedRevision: expectedRevisionRef.current,
+      sections: debounced.sections,
+      coachPrivateNotes: debounced.coachPrivateNotes,
+    };
+    // A section (or the private notes) over the length cap can never save.
+    // Hold it locally and say so; the next edit that brings it back under
+    // the cap saves normally.
+    if (!createDraftPatchInputSchema.safeParse(body).success) {
+      setStatus('tooLong');
+      return;
+    }
+
     let cancelled = false;
     setStatus('saving');
 
-    api.coaching.reviews
-      .patchDraft(clientId, reviewId, {
-        expectedRevision: expectedRevisionRef.current,
-        sections: debounced.sections,
-        coachPrivateNotes: debounced.coachPrivateNotes,
-      })
+    sendPatch(clientId, reviewId, body)
       .then((draft) => {
         if (cancelled) return;
         expectedRevisionRef.current = draft.revision;
@@ -184,12 +208,11 @@ export function useReviewAutosave(
     setStatus('saving');
     setConflictServerDraft(null);
 
-    api.coaching.reviews
-      .patchDraft(clientId, reviewId, {
-        expectedRevision: resumeRevision,
-        sections: latestInputRef.current.sections,
-        coachPrivateNotes: latestInputRef.current.coachPrivateNotes,
-      })
+    sendPatch(clientId, reviewId, {
+      expectedRevision: resumeRevision,
+      sections: latestInputRef.current.sections,
+      coachPrivateNotes: latestInputRef.current.coachPrivateNotes,
+    })
       .then((draft) => {
         expectedRevisionRef.current = draft.revision;
         queryClient.setQueryData(reviewDraftQueryKey(clientId, reviewId), draft);

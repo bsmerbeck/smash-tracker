@@ -199,6 +199,9 @@ export function ReviewComposerMobile({
             sections={sections}
             getCurrentTimeRef={getCurrentTimeRef}
             onCite={onCite}
+            // The Watch tab is force-mounted, so the player is live here and
+            // the mini controller above plays from the new position.
+            onSeek={(seconds) => playerSeekRef.current?.(seconds)}
           />
         </TabsContent>
 

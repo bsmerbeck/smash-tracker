@@ -31,6 +31,12 @@ export interface ReviewEvidenceListProps {
   getCurrentTimeRef: RefObject<(() => number) | null>;
   /** Fires with a freshly-built (never-yet-inserted) citation token — the caller (`ReviewComposerPage`) owns cursor-or-ask-section insertion. */
   onCite: (token: CitationToken) => void;
+  /**
+   * Coach feedback 2026-12: seeks the composer's player to a note's moment
+   * while writing the review. When present, each row's timestamp is a
+   * button; when absent it stays plain text.
+   */
+  onSeek?: (seconds: number) => void;
 }
 
 /**
@@ -50,6 +56,7 @@ export function ReviewEvidenceList({
   sections,
   getCurrentTimeRef,
   onCite,
+  onSeek,
 }: ReviewEvidenceListProps) {
   const { t } = useTranslation();
 
@@ -129,9 +136,26 @@ export function ReviewEvidenceList({
                 key={entry.id}
                 className="flex items-start gap-2 rounded-md border bg-card px-2.5 py-1.5 text-xs"
               >
-                <span className="shrink-0 font-mono text-foreground">
-                  {formatTimestamp(entry.seconds)}
-                </span>
+                {onSeek ? (
+                  <button
+                    type="button"
+                    className="shrink-0 font-mono text-primary underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
+                    aria-label={t('coaching.reviews.composer.evidence.seekTo', {
+                      time: formatTimestamp(entry.seconds),
+                    })}
+                    // Keeps focus in the section editor, like Cite below, so
+                    // a seek never knocks the next Cite out of the
+                    // insert-at-cursor path.
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => onSeek(entry.seconds)}
+                  >
+                    {formatTimestamp(entry.seconds)}
+                  </button>
+                ) : (
+                  <span className="shrink-0 font-mono text-foreground">
+                    {formatTimestamp(entry.seconds)}
+                  </span>
+                )}
                 <button
                   type="button"
                   aria-expanded={isExpanded}

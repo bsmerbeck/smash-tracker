@@ -218,4 +218,42 @@ describe('ReviewEvidenceList', () => {
       expect(call.label.endsWith('…')).toBe(true);
     });
   });
+
+  // Coach feedback 2026-12: "be able to click the timestamps while doing the
+  // review".
+  it('a timestamp seeks the player to that note when onSeek is wired, and never cites', async () => {
+    const user = userEvent.setup();
+    const onSeek = vi.fn();
+    const onCite = vi.fn();
+    render(
+      <ReviewEvidenceList
+        timestamps={[makeTimestamp({ seconds: 323, note: 'drift mixup' })]}
+        sourceMatchId="m1"
+        sections={[]}
+        getCurrentTimeRef={{ current: null }}
+        onCite={onCite}
+        onSeek={onSeek}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Jump to 5:23' }));
+
+    expect(onSeek).toHaveBeenCalledWith(323);
+    expect(onCite).not.toHaveBeenCalled();
+  });
+
+  it('a timestamp stays plain text when no onSeek is wired', () => {
+    render(
+      <ReviewEvidenceList
+        timestamps={[makeTimestamp({ seconds: 323 })]}
+        sourceMatchId="m1"
+        sections={[]}
+        getCurrentTimeRef={{ current: null }}
+        onCite={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Jump to 5:23' })).not.toBeInTheDocument();
+    expect(screen.getByText('5:23')).toBeInTheDocument();
+  });
 });

@@ -41,7 +41,7 @@ export const REVIEW_SECTION_KINDS = [
 export type ReviewSectionKind = (typeof REVIEW_SECTION_KINDS)[number];
 
 /** Max characters a single section body or the private-notes field may hold — a raw safe-Markdown-subset string, parsed on read (REV-04). */
-export const SAFE_MARKDOWN_DOC_MAX_LENGTH = 4000;
+export const SAFE_MARKDOWN_DOC_MAX_LENGTH = 20000;
 const safeMarkdownDocSchema = z.string().max(SAFE_MARKDOWN_DOC_MAX_LENGTH);
 
 /** Max sections a single draft/version may carry (4 suggested blocks + General Notes + the optional SSBU-specific adds). */

@@ -143,6 +143,11 @@ const NESTED_SCROLLER_KNOWN_OFFENDERS = [
   'apps/web/src/pages/Tournaments/components/RulesetOverrideSection.tsx',
   'apps/web/src/pages/Coaching/ReviewComposerPage.tsx',
   'apps/web/src/pages/Coaching/components/DeliveryVodPicker.tsx',
+  // Quick 261214-q91 (coach feedback 2026-12, an explicit owner request):
+  // the VOD Manager notes rail is a working tool panel, not an analytics
+  // card, and a scroll-in-place notes list is the requested behavior
+  // (sibling VodMatchList above is allowlisted for the same reason).
+  'apps/web/src/pages/VodManager/VodManagerPage.tsx',
 ];
 
 /**

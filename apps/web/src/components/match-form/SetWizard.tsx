@@ -120,7 +120,7 @@ export function defaultSetSharedValues(
   };
 }
 
-/** Game numbers to render: 1..maxGames while each game is still reachable under `format` given the results entered so far. Cheap enough (≤5 iterations) to recompute per render. */
+/** Game numbers to render: 1..maxGames while each game is still reachable under `format` given the results entered so far. Cheap enough (≤ MAX_OPEN_SET_GAMES iterations) to recompute per render. */
 function getVisibleGameNumbers(
   format: SetFormat,
   games: SetGameValues[],
@@ -149,7 +149,7 @@ function sharedFormToSetShared(values: SetSharedFormValues): SetSharedValues {
 }
 
 /**
- * The Add Match dialog's "Set (Bo3/Bo5)" mode: shared fields (your fighter,
+ * The Add Match dialog's "Set / multiple games" mode (Bo3, Bo5 or open): shared fields (your fighter,
  * opponent fighter + name, match type, tournament) entered once, followed
  * by per-game rows (stage + result + optional stocks) that appear
  * progressively as the set remains undecided. Submitting builds one
@@ -299,6 +299,13 @@ export function SetWizard({
                   disabled={!isFormatSelectable('bo5', locked.length)}
                 >
                   Bo5
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="open"
+                  aria-label={t('matchForm.set.openAria')}
+                  disabled={!isFormatSelectable('open', locked.length)}
+                >
+                  {t('matchForm.set.open')}
                 </ToggleGroupItem>
               </ToggleGroup>
             </FormControl>
@@ -476,7 +483,11 @@ export function SetWizard({
             <span className="text-sm font-medium">{t('matchForm.set.score')}</span>
             <Badge variant={decided ? 'success' : 'secondary'} data-testid="set-score-chip">
               {formatSetScore(score)}{' '}
-              {decided ? t('matchForm.set.decided') : t('matchForm.set.firstTo', { count: needed })}
+              {format === 'open'
+                ? t('matchForm.set.openHint')
+                : decided
+                  ? t('matchForm.set.decided')
+                  : t('matchForm.set.firstTo', { count: needed })}
             </Badge>
           </div>
 
