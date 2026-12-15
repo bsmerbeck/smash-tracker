@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -227,6 +227,15 @@ describe('GspPage', () => {
   });
 
   it('shows the ELITE badge once the estimated MMR reaches Elite (1142)', async () => {
+    // The ladder model grows with wall-clock time, so a fixed 15M reading
+    // eventually crosses Top 5% and this tier assertion goes stale (it did
+    // by 2026-12). Pin "now" to the model's anchor; fake only Date so
+    // React Query / user-event timers keep running.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(GSP_MODEL.T_ANCHOR.atMs);
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     getFighters.mockResolvedValue({ primary: [mario.id], secondary: [] });
     // gsp 15,000,000 at the floored t -> MMR ~1158 >= 1142.
     listMatches.mockResolvedValue([makeMatch({ id: 'm1', time: 1, win: true, gsp: 15_000_000 })]);
