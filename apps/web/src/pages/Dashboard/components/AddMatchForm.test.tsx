@@ -372,7 +372,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       expect(within(dialog).getByRole('radio', { name: 'Game 1 Win' })).toBeInTheDocument();
       expect(within(dialog).queryByRole('radio', { name: 'Game 2 Win' })).not.toBeInTheDocument();
@@ -388,7 +388,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       await user.click(within(dialog).getByRole('radio', { name: 'Game 1 Win' }));
       await user.click(within(dialog).getByRole('radio', { name: 'Game 2 Win' }));
@@ -427,7 +427,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       await user.click(within(dialog).getByRole('combobox', { name: 'Opponent' }));
       const opponentInput = await screen.findByPlaceholderText('Type a name...');
@@ -445,13 +445,36 @@ describe('AddMatchForm', () => {
       expect(onCreated).toHaveBeenNthCalledWith(2, expect.objectContaining({ id: 'g2' }));
     });
 
+    // Coach feedback 2026-12: an open set takes as many games as the coach
+    // needs — no first-to-N cut-off, one match saved per played game.
+    it('an Open set keeps offering games past Bo5 and saves every played game', async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.click(screen.getByRole('button', { name: 'Add Match' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
+      await user.click(
+        within(dialog).getByRole('radio', { name: 'Open set — any number of games' }),
+      );
+
+      for (let n = 1; n <= 7; n += 1) {
+        await user.click(await within(dialog).findByRole('radio', { name: `Game ${n} Win` }));
+      }
+      expect(within(dialog).getByTestId('set-score-chip')).toHaveTextContent('7-0');
+      expect(await within(dialog).findByRole('radio', { name: 'Game 8 Win' })).toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Save Set' }));
+      await waitFor(() => expect(createMatch).toHaveBeenCalledTimes(7));
+    });
+
     it('submits one match per game and shows a single "Set recorded" toast', async () => {
       const user = userEvent.setup();
       renderForm();
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       await user.click(within(dialog).getByRole('combobox', { name: 'Opponent' }));
       const opponentInput = await screen.findByPlaceholderText('Type a name...');
@@ -492,7 +515,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       await user.click(within(dialog).getByRole('combobox', { name: 'Opponent' }));
       const opponentInput = await screen.findByPlaceholderText('Type a name...');
@@ -515,7 +538,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       await user.click(within(dialog).getByRole('radio', { name: 'Offline Tourney' }));
 
@@ -566,7 +589,7 @@ describe('AddMatchForm', () => {
 
       // Toggle to Set mode — selections should carry over, not reset to the
       // untouched Set form's default (Banjo & Kazooie, alphabetically first).
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       expect(within(dialog).getByRole('combobox', { name: 'Your Fighter' })).toHaveTextContent(
         luigi.name,
@@ -593,7 +616,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       expect(
         within(dialog).getByRole('combobox', { name: 'Your fighter for game 1' }),
@@ -616,7 +639,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       await user.click(
         within(dialog).getByRole('combobox', { name: "Opponent's fighter for game 1" }),
@@ -636,7 +659,7 @@ describe('AddMatchForm', () => {
 
       await user.click(screen.getByRole('button', { name: 'Add Match' }));
       const dialog = await screen.findByRole('dialog');
-      await user.click(within(dialog).getByRole('radio', { name: 'Set (Bo3/Bo5)' }));
+      await user.click(within(dialog).getByRole('radio', { name: 'Set / multiple games' }));
 
       await user.click(within(dialog).getByRole('radio', { name: 'Game 1 Win' }));
       await user.click(await within(dialog).findByRole('radio', { name: 'Game 2 Win' }));

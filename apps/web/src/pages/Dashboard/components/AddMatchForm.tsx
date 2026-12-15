@@ -69,7 +69,7 @@ function buildDefaultValues(fighterId: number, opponentFighterId: number): Match
  * duplicate it.
  *
  * V4 Phase F adds a mode toggle: "Single game" is the original form
- * (+ stocks/tournament fields); "Set (Bo3/Bo5)" opens the `SetWizard`,
+ * (+ stocks/tournament fields); "Set / multiple games" opens the `SetWizard`,
  * which collects shared fields once and per-game rows progressively, then
  * submits one match per game sequentially via the same create-match
  * mutation (no cross-game transaction/rollback — see `handleSetSubmit`).

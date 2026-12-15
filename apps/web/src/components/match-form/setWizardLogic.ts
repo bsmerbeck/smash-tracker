@@ -3,17 +3,31 @@ import { NO_SELECTION_STAGE } from '@/data/stages';
 import { stageOptions } from '@/lib/stageOptions';
 import { parseFlexibleTimestamp } from '@/lib/vod';
 
-/** The two set lengths the wizard supports — best of 3 or best of 5. */
-export const setFormatValues = ['bo3', 'bo5'] as const;
+/**
+ * The set lengths the wizard supports: best of 3, best of 5, or `open` —
+ * any number of games or segments (coaching sessions, money matches, long
+ * sets), with no clinch rule. An open set offers a new game row each time
+ * the previous one gets a result, up to `MAX_OPEN_SET_GAMES`.
+ */
+export const setFormatValues = ['bo3', 'bo5', 'open'] as const;
 export type SetFormat = (typeof setFormatValues)[number];
 
-/** Games needed to clinch a set of the given format (2 of 3, 3 of 5). */
+/** Upper bound on games in an `open` set — each game is saved as its own match. */
+export const MAX_OPEN_SET_GAMES = 20;
+
+/** Games needed to clinch a set of the given format (2 of 3, 3 of 5); an open set is never clinched. */
 export function winsNeededFor(format: SetFormat): number {
+  if (format === 'open') {
+    return Number.POSITIVE_INFINITY;
+  }
   return format === 'bo3' ? 2 : 3;
 }
 
 /** The maximum number of games a set of this format could possibly go to. */
 export function maxGamesFor(format: SetFormat): number {
+  if (format === 'open') {
+    return MAX_OPEN_SET_GAMES;
+  }
   return format === 'bo3' ? 3 : 5;
 }
 
