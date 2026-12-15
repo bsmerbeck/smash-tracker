@@ -331,7 +331,7 @@
       "title": "Add Match",
       "description": "Record the outcome of a match you just played.",
       "singleGame": "Single game",
-      "setMode": "Set (Bo3/Bo5)",
+      "setMode": "Set / multiple games",
       "saveSet": "Save Set",
       "added": "Match added!",
       "addFailed": "Failed to add match. Please try again.",
@@ -413,7 +413,10 @@
       "gameOpponentFighterAria": "Opponent's fighter for game {{number}}",
       "stage": "Stage",
       "vodUrl": "VOD URL",
-      "vodStartTime": "Start time in VOD"
+      "vodStartTime": "Start time in VOD",
+      "open": "Open",
+      "openAria": "Open set — any number of games",
+      "openHint": "(open — a new game appears as you go)"
     },
     "edit": {
       "title": "Edit Match",
@@ -2130,7 +2133,8 @@
           "citeCurrentMoment": "⏱ Cite current moment",
           "citedIndicator": "cited",
           "expandNote": "Show full note",
-          "collapseNote": "Collapse note"
+          "collapseNote": "Collapse note",
+          "seekTo": "Jump to {{time}}"
         },
         "tabs": {
           "clientReview": "Client review",
@@ -2149,7 +2153,8 @@
         "autosave": {
           "saving": "Saving…",
           "saved": "Saved",
-          "error": "Couldn't save — check your connection."
+          "error": "Couldn't save — check your connection.",
+          "tooLong": "Too long to save — keep each section under {{max}} characters."
         },
         "sections": {
           "kinds": {

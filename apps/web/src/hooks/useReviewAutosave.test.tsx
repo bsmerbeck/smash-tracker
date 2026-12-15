@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReviewDraft, ReviewSection } from '@smash-tracker/shared';
+import { SAFE_MARKDOWN_DOC_MAX_LENGTH } from '@smash-tracker/shared';
 import { useReviewAutosave } from './useReviewAutosave';
 
 const patchDraft = vi.fn();
@@ -62,6 +63,9 @@ function Probe({ initialBody, revision }: { initialBody: string; revision: numbe
       <div data-testid="status">{autosave.status}</div>
       <div data-testid="conflict">{autosave.conflictServerDraft ? 'yes' : 'no'}</div>
       <button onClick={() => setBody('edited text')}>edit</button>
+      <button onClick={() => setBody('x'.repeat(SAFE_MARKDOWN_DOC_MAX_LENGTH + 1))}>
+        overflow
+      </button>
       <button onClick={() => autosave.resolveKeepMine()}>keep-mine</button>
       <button onClick={() => autosave.resolveWithServerDraft()}>see-theirs</button>
     </div>
@@ -196,5 +200,42 @@ describe('useReviewAutosave', () => {
     expect(patchDraft).not.toHaveBeenCalled();
     expect(screen.getByTestId('conflict')).toHaveTextContent('no');
     expect(screen.getByTestId('status')).toHaveTextContent('idle');
+  });
+
+  // Coach feedback 2026-12: once a section body passed the length cap, every
+  // new citation crashed the composer to the route error screen. The real
+  // `patchDraft` validates its body with a synchronous Zod `.parse`, and a
+  // throw inside this hook's effect reaches the route error boundary.
+  it('a synchronous throw from patchDraft never escapes the effect — it surfaces as a save error', async () => {
+    patchDraft.mockImplementation(() => {
+      throw new Error('ZodError: too_big');
+    });
+    renderProbe('initial text', 0);
+
+    fireEvent.click(screen.getByText('edit'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+
+    expect(screen.getByTestId('status')).toHaveTextContent('error');
+  });
+
+  it('an over-limit section is never sent — status is tooLong, and saving resumes once it fits', async () => {
+    patchDraft.mockResolvedValue(makeDraft({ revision: 1 }));
+    renderProbe('initial text', 0);
+
+    fireEvent.click(screen.getByText('overflow'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(patchDraft).not.toHaveBeenCalled();
+    expect(screen.getByTestId('status')).toHaveTextContent('tooLong');
+
+    fireEvent.click(screen.getByText('edit'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(patchDraft).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('status')).toHaveTextContent('saved');
   });
 });

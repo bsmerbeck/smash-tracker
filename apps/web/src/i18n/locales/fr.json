@@ -331,7 +331,7 @@
       "title": "Ajouter un match",
       "description": "Enregistrez le résultat d'un match que vous venez de jouer.",
       "singleGame": "Match simple",
-      "setMode": "Set (Bo3/Bo5)",
+      "setMode": "Set / plusieurs parties",
       "saveSet": "Enregistrer le set",
       "added": "Match ajouté !",
       "addFailed": "Échec de l'ajout du match. Veuillez réessayer.",
@@ -413,7 +413,10 @@
       "gameOpponentFighterAria": "Combattant adverse pour la manche {{number}}",
       "stage": "Stage",
       "vodUrl": "URL de la VOD",
-      "vodStartTime": "Heure de début dans la VOD"
+      "vodStartTime": "Heure de début dans la VOD",
+      "open": "Ouvert",
+      "openAria": "Set ouvert — nombre de parties libre",
+      "openHint": "(ouvert — une nouvelle partie apparaît au fur et à mesure)"
     },
     "edit": {
       "title": "Modifier le match",
@@ -2130,7 +2133,8 @@
           "citeCurrentMoment": "⏱ Citer le moment actuel",
           "citedIndicator": "cité",
           "expandNote": "Afficher la note complète",
-          "collapseNote": "Réduire la note"
+          "collapseNote": "Réduire la note",
+          "seekTo": "Aller à {{time}}"
         },
         "tabs": {
           "clientReview": "Revue client",
@@ -2149,7 +2153,8 @@
         "autosave": {
           "saving": "Enregistrement…",
           "saved": "Enregistré",
-          "error": "Impossible d'enregistrer — vérifiez votre connexion."
+          "error": "Impossible d'enregistrer — vérifiez votre connexion.",
+          "tooLong": "Trop long pour être enregistré — chaque section doit faire moins de {{max}} caractères."
         },
         "sections": {
           "kinds": {

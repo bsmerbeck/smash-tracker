@@ -331,7 +331,7 @@
       "title": "Match hinzufügen",
       "description": "Erfasse das Ergebnis eines gerade gespielten Matches.",
       "singleGame": "Einzelnes Match",
-      "setMode": "Set (Bo3/Bo5)",
+      "setMode": "Set / mehrere Spiele",
       "saveSet": "Set speichern",
       "added": "Match hinzugefügt!",
       "addFailed": "Match konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
@@ -413,7 +413,10 @@
       "gameOpponentFighterAria": "Gegnerischer Kämpfer für Spiel {{number}}",
       "stage": "Stage",
       "vodUrl": "VOD-URL",
-      "vodStartTime": "Startzeit im VOD"
+      "vodStartTime": "Startzeit im VOD",
+      "open": "Offen",
+      "openAria": "Offenes Set – beliebig viele Spiele",
+      "openHint": "(offen – ein neues Spiel erscheint, sobald du weitermachst)"
     },
     "edit": {
       "title": "Match bearbeiten",
@@ -2130,7 +2133,8 @@
           "citeCurrentMoment": "⏱ Aktuellen Moment zitieren",
           "citedIndicator": "zitiert",
           "expandNote": "Vollständige Notiz anzeigen",
-          "collapseNote": "Notiz einklappen"
+          "collapseNote": "Notiz einklappen",
+          "seekTo": "Zu {{time}} springen"
         },
         "tabs": {
           "clientReview": "Klienten-Review",
@@ -2149,7 +2153,8 @@
         "autosave": {
           "saving": "Wird gespeichert…",
           "saved": "Gespeichert",
-          "error": "Konnte nicht gespeichert werden — Verbindung prüfen."
+          "error": "Konnte nicht gespeichert werden — Verbindung prüfen.",
+          "tooLong": "Zu lang zum Speichern – jeder Abschnitt muss unter {{max}} Zeichen bleiben."
         },
         "sections": {
           "kinds": {

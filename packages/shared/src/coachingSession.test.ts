@@ -9,6 +9,7 @@ import {
   sessionPatchInputSchema,
   trainingSessionSchema,
 } from './coachingSession.js';
+import { SAFE_MARKDOWN_DOC_MAX_LENGTH } from './coachingReview.js';
 
 function makeHomeworkItem(overrides: Partial<Record<string, unknown>> = {}) {
   return {
@@ -63,8 +64,17 @@ describe('trainingSessionSchema', () => {
     expect(() => trainingSessionSchema.parse(makeSession({ homework: tooMany }))).toThrow();
   });
 
-  it('rejects a summary over the 4000-char safe-Markdown cap', () => {
-    expect(() => trainingSessionSchema.parse(makeSession({ summary: 'x'.repeat(4001) }))).toThrow();
+  it('rejects a summary over the safe-Markdown cap, and accepts one exactly at it', () => {
+    expect(() =>
+      trainingSessionSchema.parse(
+        makeSession({ summary: 'x'.repeat(SAFE_MARKDOWN_DOC_MAX_LENGTH + 1) }),
+      ),
+    ).toThrow();
+    expect(() =>
+      trainingSessionSchema.parse(
+        makeSession({ summary: 'x'.repeat(SAFE_MARKDOWN_DOC_MAX_LENGTH) }),
+      ),
+    ).not.toThrow();
   });
 
   it('rejects a characterTags array over the MAX_SESSION_CHARACTER_TAGS cap', () => {
